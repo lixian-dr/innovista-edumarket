@@ -24,7 +24,7 @@ export default async function AdminSellersPage({ searchParams }: { searchParams:
   // Short-lived links to private verification documents (storage RLS allows admins).
   const paths = (sellers ?? []).flatMap((x) => (x.seller_documents ?? []).map((d: { storage_path: string }) => d.storage_path));
   const { data: signed } = paths.length ? await supabase.storage.from(BUCKETS.documents).createSignedUrls(paths, 600) : { data: [] };
-  const link = (p: string) => signed?.find((x) => x.path === p)?.signedUrl;
+  const link = (p: string) => signed?.find((x) => x.path === p)?.signedUrl ?? undefined;
 
   return (
     <div className="flex flex-col gap-4">
