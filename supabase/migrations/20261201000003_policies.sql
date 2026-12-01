@@ -74,10 +74,13 @@ create policy seller_profiles_update on public.seller_profiles for update to aut
   using (user_id = auth.uid()) with check (user_id = auth.uid());
 
 -- Public storefront fields of approved sellers only (no phone, TIN or status history).
-create view public.seller_storefronts as
+-- The view runs as its owner, so it must be READ ONLY for clients: a simple view is
+-- auto-updatable, and an UPDATE through it would bypass seller_profiles RLS.
+create view public.seller_storefronts with (security_barrier) as
   select id, display_name, slug, seller_type, region, bio, divisions, created_at
   from public.seller_profiles
   where status = 'approved';
+revoke all on public.seller_storefronts from public, anon, authenticated;
 grant select on public.seller_storefronts to anon, authenticated;
 
 create policy seller_documents_select on public.seller_documents for select to authenticated

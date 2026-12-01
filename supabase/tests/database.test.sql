@@ -118,6 +118,9 @@ select tests.ok((select count(*) from public.user_roles where role = 'seller') =
 select tests.as_anon();
 select tests.ok((select count(*) from public.seller_storefronts) = 2, 'approved sellers appear in the public storefront view');
 select tests.throws($$select tin from public.seller_profiles$$, 'permission denied', 'guests cannot read seller private details');
+select tests.throws($$update public.seller_storefronts set display_name = 'Hijacked'$$, 'permission denied', 'guests cannot edit sellers through the storefront view');
+select tests.as_user(:'S2U');
+select tests.throws($$update public.seller_storefronts set display_name = 'Hijacked'$$, 'permission denied', 'other users cannot edit sellers through the storefront view');
 
 -- ---------------------------------------------------------------- 4 products and moderation
 select tests.as_user(:'S1U');

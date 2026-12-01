@@ -29,7 +29,7 @@ Supabase (Postgres, Auth, Storage) and Vercel.
 ```bash
 npm test             # 23 unit tests: payments flow, signatures, phone numbers, search, uploads, i18n
 npm run check:i18n   # every translation key used in code exists in both languages
-npm run test:db      # 93 database tests on a throwaway Postgres 15+ (needs psql and createdb)
+npm run test:db      # 95 database tests on a throwaway Postgres 15+ (needs psql and createdb)
 npm run typecheck
 ```
 

@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { requireUser } from '@/lib/auth';
 import { isUuid, str } from '@/lib/forms';
 import { processWebhook } from '@/lib/payments/process';
-import { getSandboxProvider, isProductionDeployment, paymentStore } from '@/lib/payments/server';
+import { getSandboxProvider, sandboxBlocked, paymentStore } from '@/lib/payments/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 /**
@@ -12,7 +12,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
  * signed callback to the same processWebhook() the HTTP endpoint uses.
  */
 export async function simulatePayment(fd: FormData) {
-  if (isProductionDeployment()) throw new Error('Sandbox disabled in production');
+  if (sandboxBlocked()) throw new Error('Sandbox disabled in production');
   const paymentId = str(fd, 'paymentId');
   const outcome = str(fd, 'outcome');
   if (!isUuid(paymentId) || (outcome !== 'succeeded' && outcome !== 'failed')) return;

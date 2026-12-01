@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import { requireUser } from '@/lib/auth';
 import { isUuid } from '@/lib/forms';
 import { displayMsisdn } from '@/lib/phone';
-import { isProductionDeployment } from '@/lib/payments/server';
+import { sandboxBlocked } from '@/lib/payments/server';
 import { Card, Notice, PageTitle, Price, buttonClass } from '@/components/ui';
 import { simulatePayment } from './actions';
 
@@ -11,7 +11,7 @@ export const metadata = { title: 'Test payment simulator', robots: { index: fals
 /** Stands in for the buyer's phone during testing. Unavailable unless the sandbox is active. */
 export default async function SandboxPayPage({ params }: { params: Promise<{ paymentId: string }> }) {
   const { paymentId } = await params;
-  if ((process.env.PAYMENTS_PROVIDER ?? 'sandbox') !== 'sandbox' || isProductionDeployment() || !isUuid(paymentId)) notFound();
+  if ((process.env.PAYMENTS_PROVIDER ?? 'sandbox') !== 'sandbox' || sandboxBlocked() || !isUuid(paymentId)) notFound();
   const { supabase } = await requireUser(`/dev/sandbox-pay/${paymentId}`);
   const { data: payment } = await supabase
     .from('payments')

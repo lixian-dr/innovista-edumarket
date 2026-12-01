@@ -47,11 +47,20 @@ export function isProductionDeployment(): boolean {
   return process.env.VERCEL_ENV === 'production';
 }
 
+/**
+ * The sandbox is refused on the production deployment unless ALLOW_SANDBOX_PAYMENTS=true.
+ * That flag exists only for the pre-launch period, while the site is tested on its production
+ * URL with no real customers. Remove it when a real provider is configured.
+ */
+export function sandboxBlocked(): boolean {
+  return isProductionDeployment() && process.env.ALLOW_SANDBOX_PAYMENTS !== 'true';
+}
+
 /** The configured provider. Refuses the sandbox in production so test payments can never go live. */
 export function getPaymentProvider(): PaymentProvider {
   const name = process.env.PAYMENTS_PROVIDER ?? 'sandbox';
   if (name === 'sandbox') {
-    if (isProductionDeployment()) {
+    if (sandboxBlocked()) {
       throw new Error('The sandbox payment provider is disabled in production. Configure a real provider.');
     }
     return new SandboxProvider(process.env.SANDBOX_WEBHOOK_SECRET ?? '', sandboxStore());
