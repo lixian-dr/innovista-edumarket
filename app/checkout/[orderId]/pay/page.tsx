@@ -10,8 +10,15 @@ import { reorderToCart } from '@/app/cart/actions';
 
 export const metadata = { title: 'Confirm payment' };
 
-export default async function PayPage({ params }: { params: Promise<{ orderId: string }> }) {
+export default async function PayPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ orderId: string }>;
+  searchParams: Promise<{ start?: string }>;
+}) {
   const { orderId } = await params;
+  const sp = await searchParams;
   if (!isUuid(orderId)) notFound();
   const { t } = await getT();
   const { supabase } = await requireUser(`/checkout/${orderId}/pay`);
@@ -28,6 +35,8 @@ export default async function PayPage({ params }: { params: Promise<{ orderId: s
   if (!payment) notFound();
 
   const sandbox = payment.provider === 'sandbox';
+  // The request never reached a provider: no prompt was sent, so never tell the buyer to check their phone.
+  const notStarted = payment.status === 'initiated' && (payment.provider === 'unassigned' || sp.start === 'failed');
 
   return (
     <div className="mx-auto max-w-md">
@@ -37,7 +46,7 @@ export default async function PayPage({ params }: { params: Promise<{ orderId: s
         <PaymentStatus
           paymentId={payment.id}
           orderId={order.id}
-          initialStatus={payment.status}
+          initialStatus={notStarted ? 'not_started' : payment.status}
           labels={{
             waiting: t('pay.waiting'),
             waitingBody: t('pay.waitingBody', { phone: displayMsisdn(payment.msisdn) }),
@@ -50,9 +59,11 @@ export default async function PayPage({ params }: { params: Promise<{ orderId: s
             reviewBody: t('pay.reviewBody'),
             viewOrder: t('pay.viewOrder'),
             stillWaiting: t('pay.stillWaiting'),
+            notStarted: t('pay.notStarted'),
+            notStartedBody: t('error.paymentStart'),
           }}
         />
-        {sandbox ? (
+        {sandbox && !notStarted ? (
           <Link href={`/dev/sandbox-pay/${payment.id}`} className={buttonClass('secondary', { full: true, small: true })}>
             {t('pay.simulator')}
           </Link>

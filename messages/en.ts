@@ -205,6 +205,7 @@ export const en = {
   'pay.retry': 'Try again',
   'pay.viewOrder': 'View order',
   'pay.simulator': 'Open the test payment simulator',
+  'pay.notStarted': 'Payment request not sent',
   'pay.stillWaiting': 'Still waiting. If you did not get a prompt, check the number and try again.',
 
   'auth.signInTitle': 'Sign in',

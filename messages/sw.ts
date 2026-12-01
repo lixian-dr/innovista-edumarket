@@ -206,6 +206,7 @@ export const sw: Record<MessageKey, string> = {
   'pay.retry': 'Jaribu tena',
   'pay.viewOrder': 'Tazama oda',
   'pay.simulator': 'Fungua kifaa cha kujaribu malipo',
+  'pay.notStarted': 'Ombi la malipo halikutumwa',
   'pay.stillWaiting': 'Bado tunasubiri. Kama hukupokea ombi, hakikisha namba kisha jaribu tena.',
 
   'auth.signInTitle': 'Ingia',

@@ -33,10 +33,13 @@ export async function placeOrder(_: FormState, fd: FormData): Promise<FormState>
   // 2. Ask the provider to push the payment prompt to the buyer's phone.
   const provider = getPaymentProvider();
   const admin = createAdminClient();
-  await admin.from('payments').update({ provider: provider.name }).eq('id', row.payment_id);
-
   let started = false;
   try {
+    // Fails fast (and loudly) if the service key is wrong, instead of leaving the
+    // payment silently unassigned while the buyer waits for a prompt that never comes.
+    const { error: assignError } = await admin.from('payments').update({ provider: provider.name }).eq('id', row.payment_id);
+    if (assignError) throw new Error(`could not assign provider: ${assignError.message}`);
+
     const result = await provider.initiateCollection({
       paymentId: row.payment_id,
       amountTzs: Number(row.total_tzs),
@@ -46,14 +49,21 @@ export async function placeOrder(_: FormState, fd: FormData): Promise<FormState>
       description: 'Innovista EduMarket order',
     });
     if (result.status === 'pending') {
-      await admin.from('payments').update({ provider_reference: result.providerReference, status: 'pending' }).eq('id', row.payment_id);
+      const { error: refError } = await admin
+        .from('payments')
+        .update({ provider_reference: result.providerReference, status: 'pending' })
+        .eq('id', row.payment_id);
+      if (refError) throw new Error(`could not save provider reference: ${refError.message}`);
       started = true;
     } else {
       await admin.rpc('fail_payment', { p_payment_id: row.payment_id, p_reason: result.failureReason ?? 'initiation_failed' });
     }
   } catch (e) {
     console.error('payment initiation failed', { paymentId: row.payment_id, error: (e as Error).message });
-    await admin.rpc('fail_payment', { p_payment_id: row.payment_id, p_reason: 'initiation_error' });
+    // Releases reserved stock. If the service key itself is the problem this also fails;
+    // the expiry job then releases the order, and the pay page shows "could not start".
+    const { error: failError } = await admin.rpc('fail_payment', { p_payment_id: row.payment_id, p_reason: 'initiation_error' });
+    if (failError) console.error('fail_payment after initiation error also failed', { paymentId: row.payment_id, error: failError.message });
   }
 
   revalidatePath('/', 'layout');

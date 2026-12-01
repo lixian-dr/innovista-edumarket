@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 type Labels = Record<
-  'waiting' | 'waitingBody' | 'success' | 'successBody' | 'failed' | 'failedBody' | 'expired' | 'review' | 'reviewBody' | 'viewOrder' | 'stillWaiting',
+  'waiting' | 'waitingBody' | 'success' | 'successBody' | 'failed' | 'failedBody' | 'expired' | 'review' | 'reviewBody' | 'viewOrder' | 'stillWaiting' | 'notStarted' | 'notStartedBody',
   string
 >;
 
@@ -42,6 +42,8 @@ export function PaymentStatus({ paymentId, orderId, initialStatus, labels }: { p
         return { tone: 'border-danger bg-danger-tint', title: labels.failed, body: labels.failedBody };
       case 'expired':
         return { tone: 'border-danger bg-danger-tint', title: labels.expired, body: labels.failedBody };
+      case 'not_started':
+        return { tone: 'border-danger bg-danger-tint', title: labels.notStarted, body: labels.notStartedBody };
       case 'under_review':
         return { tone: 'border-warning bg-warning-tint', title: labels.review, body: labels.reviewBody };
       default:
