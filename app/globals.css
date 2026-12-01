@@ -23,22 +23,26 @@
   --font-heading: var(--font-montserrat), system-ui, sans-serif;
 }
 
-html {
-  -webkit-text-size-adjust: 100%;
-}
-body {
-  @apply bg-surface font-sans text-ink antialiased;
-}
-a {
-  @apply text-brand;
-}
-:focus-visible {
-  outline: 3px solid var(--color-brand);
-  outline-offset: 2px;
-}
-input[type='radio'],
-input[type='checkbox'] {
-  accent-color: var(--color-brand);
-  width: 1.25rem;
-  height: 1.25rem;
+/* Base element styles live in the base layer so Tailwind utilities (for example
+   text-white on a button-styled link) always win over them. */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-surface font-sans text-ink antialiased;
+  }
+  a {
+    @apply text-brand;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+  input[type='radio'],
+  input[type='checkbox'] {
+    accent-color: var(--color-brand);
+    width: 1.25rem;
+    height: 1.25rem;
+  }
 }
